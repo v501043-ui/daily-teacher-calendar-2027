@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'daily-teacher-calendar-2027-';
-const CACHE = CACHE_PREFIX + 'pwa-v3';
+const CACHE = CACHE_PREFIX + 'pwa-v4';
 const SCOPE = new URL(self.registration.scope);
 const HOME = new URL('./', SCOPE).href;
 const ASSETS = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'].map(path => new URL(path, SCOPE).href);

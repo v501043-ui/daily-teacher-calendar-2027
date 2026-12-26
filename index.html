@@ -189,6 +189,10 @@ body[data-period="night"] #keepday{background:#34473b;color:#fff9ea}
 .keep-modal .ops button[hidden]{display:none}
 .keep-download{border-radius:8px;background:#34473b;color:#fff9ea;padding:10px 18px;text-decoration:none}
 .keep-modal p{font-size:12px;text-align:center;margin:5px 0;color:#4c4437}
+.share-url{width:100%;font:14px system-ui,sans-serif;padding:12px 10px;border:1px solid #b9a98c;border-radius:6px;background:#fffaf0;color:#26372b}
+#sharefeedback{min-height:1.5em;margin:8px 0 0;font-size:14px;color:#34473b}
+#sharemodal .ops{justify-content:center}
+#copycalendar{background:#34473b;color:#fff9ea;border-color:#34473b;font-weight:700}
 </style><style>#installapp[hidden]{display:none!important}#installguide{white-space:pre-line;line-height:1.7}@media(display-mode:standalone){#installapp{display:none!important}}</style>
 <script>
 let calendarInstallPrompt;
@@ -202,9 +206,9 @@ window.addEventListener('appinstalled',()=>{calendarInstallPrompt=null;const b=d
 <section class="calendar" aria-label="手撕日曆"><div class="spine" id="spine">歲次丁未 · 2027</div><div class="stack" id="stack"></div></section>
 <div class="progress-bar" aria-hidden="true"><i id="progressbar"></i></div>
 <div class="controls"><button id="prev" aria-label="前一天">〈</button><input id="date" type="date" min="2027-01-01" max="2027-12-31" aria-label="指定日期"><button id="goto">跳轉</button><button id="next" aria-label="撕下一頁">撕下一頁</button></div>
-<div class="bottom"><button id="keepday">留下這一天</button><button id="today">回到今天</button><button id="resume">回到進度</button><button id="historybutton">往日回顧</button><button id="sound" aria-pressed="false">音效 關</button><button id="timelapse" aria-label="時光漫遊，體驗一日光影，按一下回到實際時間" aria-pressed="false">時光漫遊</button><button id="settings" aria-label="語錄與設定">設定</button><button id="installapp" hidden>安裝日曆</button></div>
+<div class="bottom"><button id="keepday">留下這一天</button><button id="sharecalendar">分享日曆</button><button id="today">回到今天</button><button id="resume">回到進度</button><button id="historybutton">往日回顧</button><button id="sound" aria-pressed="false">音效 關</button><button id="timelapse" aria-label="時光漫遊，體驗一日光影，按一下回到實際時間" aria-pressed="false">時光漫遊</button><button id="settings" aria-label="語錄與設定">設定</button><button id="installapp" hidden>安裝日曆</button></div>
 <div class="status" id="status" aria-live="polite"></div></main>
-<dialog class="modal" id="installmodal"><div class="head"><h2>安裝日曆</h2><button data-close="installmodal">關閉</button></div><p id="installguide"></p><p>安裝後可從主畫面或桌面直接開啟。首次請在有網路時開啟日曆，待離線資源準備完成再離線使用。</p></dialog>
+<dialog class="modal" id="sharemodal"><div class="head"><h2>分享日曆</h2><button data-close="sharemodal">關閉</button></div><p>複製網址，即可傳給親友或道親。</p><input id="shareurl" class="share-url" type="url" readonly aria-label="分享網址" value="https://v501043-ui.github.io/daily-teacher-calendar-2027/"><div class="ops"><button id="copycalendar">複製網址</button></div><p id="sharefeedback" role="status" aria-live="polite"></p></dialog><dialog class="modal" id="installmodal"><div class="head"><h2>安裝日曆</h2><button data-close="installmodal">關閉</button></div><p id="installguide"></p><p>安裝後可從主畫面或桌面直接開啟。首次請在有網路時開啟日曆，待離線資源準備完成再離線使用。</p></dialog>
 <dialog class="modal keep-modal" id="keepmodal"><div class="head"><h2>留下這一天</h2><button data-close="keepmodal">關閉</button></div><img id="keepimage" alt="日曆撕頁圖片"><div class="ops"><a id="keepdownload" class="keep-download" download>下載圖片</a><button id="keepshare" hidden>分享／儲存</button></div><p>若手機未直接下載，也可長按圖片儲存。</p></dialog>
 <dialog class="modal" id="historymodal"><div class="head"><h2>往日回顧</h2><button data-close="historymodal">關閉</button></div><p>查閱已抽取的文字，不會改變語錄或撕頁進度。</p><div class="history" id="historylist"></div></dialog>
 <dialog class="modal" id="settingsmodal"><div class="head"><h2>語錄與設定</h2><button data-close="settingsmodal">關閉</button></div><p id="poolinfo"></p><p>每日語錄來源為《濟公活佛慈訓》一至七冊，已審核定稿。每一日期的抽取結果會保存於本機，不會重複抽取。直接跳轉日期時，略過的日期不會抽取語錄。</p><p>國定假日及補假資料：<a href="https://data.gov.tw/dataset/14718" target="_blank" rel="noopener">政府資料開放平台（政府行政機關辦公日曆表）</a>，經 <a href="https://github.com/ruyut/TaiwanCalendar" target="_blank" rel="noopener">TaiwanCalendar</a> 整理，依 CC BY 4.0 授權使用。</p><div class="ops"><button id="backup">匯出紀錄</button></div><div class="ops"><button id="reset">清除本機紀錄</button></div></dialog>
@@ -515,6 +519,22 @@ function showKeepsake(){
 $('keepday').onclick=showKeepsake;$('keepshare').onclick=async()=>{if(!keepFile)return;try{await navigator.share({files:[keepFile]})}catch(e){if(e.name!=='AbortError')alert('無法分享，請使用下載圖片。')}};
 $('goto').onclick=()=>navigate($('date').value);$('date').addEventListener('keydown',e=>{if(e.key==='Enter')navigate($('date').value)});$('next').onclick=()=>tear();$('prev').onclick=()=>navigate(step(state.view,-1));$('today').onclick=()=>navigate(todayDate());$('resume').onclick=()=>navigate(state.progress);$('sound').onclick=()=>{state.sound=!state.sound;updateUI();if(state.sound)rustle(.45)};
 $('historybutton').onclick=()=>{const list=$('historylist');list.replaceChildren();for(const [d,q] of Object.entries(records()).sort((a,b)=>b[0].localeCompare(a[0]))){let btn=document.createElement('button');btn.className='entry';let date=document.createElement('small'),t=document.createElement('span');date.textContent=d;t.textContent=q.text;btn.append(date,t);btn.onclick=()=>{$('historymodal').close();navigate(d)};list.append(btn)}$('historymodal').showModal()};
+/* Share only the public calendar address, never personal records. */
+const PUBLIC_CALENDAR_URL='https://v501043-ui.github.io/daily-teacher-calendar-2027/';
+function openCalendarShare(){const dialog=$('sharemodal');$('sharefeedback').textContent='';if(!dialog.open)dialog.showModal()}
+$('sharecalendar').onclick=async()=>{
+  if(typeof navigator.share==='function'){
+    try{await navigator.share({title:'2027 撕日曆',text:'每天一頁，老師的話。',url:PUBLIC_CALENDAR_URL});return}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  openCalendarShare();
+};
+$('copycalendar').onclick=async()=>{
+  const field=$('shareurl'),feedback=$('sharefeedback');let copied=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(PUBLIC_CALENDAR_URL);copied=true}}catch(e){}
+  if(!copied){field.focus();field.select();field.setSelectionRange(0,field.value.length);try{copied=document.execCommand('copy')}catch(e){}}
+  feedback.textContent=copied?'已複製網址，可以貼到 LINE 或其他應用程式。':'請長按上方網址，選擇複製。';
+};
 function settings(){ $('poolinfo').textContent='正式語錄共 '+pool().length+' 則｜已抽取 '+Object.keys(records()).length+' 則。';$('settingsmodal').showModal()}
 $('settings').onclick=settings;document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
 $('backup').onclick=()=>{let a=document.createElement('a');let u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=u;a.download='daily-calendar-2027-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
