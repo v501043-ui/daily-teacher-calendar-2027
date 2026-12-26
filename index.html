@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e8dfcd">
-<title>每日老師的話｜2027</title>
+<title>2027 撕日曆</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="老師的話">
+<meta name="apple-mobile-web-app-title" content="2027 撕日曆">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{color-scheme:light;--ink:#302f28;--muted:#766e62;--paper:#fffaf0;--red:#a13b32;--wood:#5f4837;--light:.75;--angle:-32deg}
@@ -495,7 +495,7 @@ function showKeepsake(){
  canvas.toBlob(blob=>{
   $('keepday').disabled=false;
   if(!blob){alert('暫時無法產生圖片，請再試一次。');return}
-  keepUrl=URL.createObjectURL(blob);keepFile=new File([blob],'每日老師的話_'+d+'.png',{type:'image/png'});
+  keepUrl=URL.createObjectURL(blob);keepFile=new File([blob],'2027撕日曆_'+d+'.png',{type:'image/png'});
   img.src=keepUrl;img.alt=d+' 的日曆撕頁圖片';download.href=keepUrl;download.download=keepFile.name;download.removeAttribute('aria-disabled');
   try{share.hidden=!(navigator.canShare&&navigator.canShare({files:[keepFile]})&&navigator.share)}catch(e){share.hidden=true}
   if(!dialog.open)dialog.showModal();

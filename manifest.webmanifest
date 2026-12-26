@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "2027 每日老師的話",
-  "short_name": "老師的話",
+  "name": "2027 撕日曆",
+  "short_name": "2027 撕日曆",
   "description": "每日一頁的電子撕日曆，閱讀老師的話。",
   "lang": "zh-Hant-TW",
   "start_url": "./",
