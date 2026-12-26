@@ -4,6 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e8dfcd">
 <title>每日老師的話｜2027</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="老師的話">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{color-scheme:light;--ink:#302f28;--muted:#766e62;--paper:#fffaf0;--red:#a13b32;--wood:#5f4837;--light:.75;--angle:-32deg}
 *{box-sizing:border-box}body{margin:0;background:#ded4c2;color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;min-height:100dvh;overflow-x:hidden}button,input{font:inherit}button{cursor:pointer;color:inherit}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:2px solid #ad6b43;outline-offset:3px}
@@ -178,15 +184,22 @@ body[data-period="night"] #keepday{background:#34473b;color:#fff9ea}
 .keep-modal .ops button[hidden]{display:none}
 .keep-download{border-radius:8px;background:#34473b;color:#fff9ea;padding:10px 18px;text-decoration:none}
 .keep-modal p{font-size:12px;text-align:center;margin:5px 0;color:#4c4437}
-</style></head><body>
+</style><style>#installapp[hidden]{display:none!important}#installguide{white-space:pre-line;line-height:1.7}@media(display-mode:standalone){#installapp{display:none!important}}</style>
+<script>
+let calendarInstallPrompt;
+window.addEventListener('beforeinstallprompt', e=>{e.preventDefault();calendarInstallPrompt=e;const b=document.getElementById('installapp');if(b)b.hidden=false});
+window.addEventListener('appinstalled',()=>{calendarInstallPrompt=null;const b=document.getElementById('installapp');if(b)b.hidden=true});
+</script>
+</head><body>
 <div class="wall"></div><div class="sun"></div><div class="shelf"></div>
 <main>
 <div class="hanging" aria-hidden="true"><div class="cord"></div><div class="pin"></div></div>
 <section class="calendar" aria-label="手撕日曆"><div class="spine" id="spine">歲次丁未 · 2027</div><div class="stack" id="stack"></div></section>
 <div class="progress-bar" aria-hidden="true"><i id="progressbar"></i></div>
 <div class="controls"><button id="prev" aria-label="前一天">〈</button><input id="date" type="date" min="2027-01-01" max="2027-12-31" aria-label="指定日期"><button id="goto">跳轉</button><button id="next" aria-label="撕下一頁">撕下一頁</button></div>
-<div class="bottom"><button id="keepday">留下這一天</button><button id="today">回到今天</button><button id="resume">回到進度</button><button id="historybutton">往日回顧</button><button id="sound" aria-pressed="false">音效 關</button><button id="timelapse" aria-label="時光漫遊，體驗一日光影，按一下回到實際時間" aria-pressed="false">時光漫遊</button><button id="settings" aria-label="語錄與設定">設定</button></div>
+<div class="bottom"><button id="keepday">留下這一天</button><button id="today">回到今天</button><button id="resume">回到進度</button><button id="historybutton">往日回顧</button><button id="sound" aria-pressed="false">音效 關</button><button id="timelapse" aria-label="時光漫遊，體驗一日光影，按一下回到實際時間" aria-pressed="false">時光漫遊</button><button id="settings" aria-label="語錄與設定">設定</button><button id="installapp" hidden>安裝日曆</button></div>
 <div class="status" id="status" aria-live="polite"></div></main>
+<dialog class="modal" id="installmodal"><div class="head"><h2>安裝日曆</h2><button data-close="installmodal">關閉</button></div><p id="installguide"></p><p>安裝後可從主畫面或桌面直接開啟。首次請在有網路時開啟日曆，待離線資源準備完成再離線使用。</p></dialog>
 <dialog class="modal keep-modal" id="keepmodal"><div class="head"><h2>留下這一天</h2><button data-close="keepmodal">關閉</button></div><img id="keepimage" alt="日曆撕頁圖片"><div class="ops"><a id="keepdownload" class="keep-download" download>下載圖片</a><button id="keepshare" hidden>分享／儲存</button></div><p>若手機未直接下載，也可長按圖片儲存。</p></dialog>
 <dialog class="modal" id="historymodal"><div class="head"><h2>往日回顧</h2><button data-close="historymodal">關閉</button></div><p>查閱已抽取的文字，不會改變語錄或撕頁進度。</p><div class="history" id="historylist"></div></dialog>
 <dialog class="modal" id="settingsmodal"><div class="head"><h2>語錄與設定</h2><button data-close="settingsmodal">關閉</button></div><p id="poolinfo"></p><p>每日語錄來源為《濟公活佛慈訓》一至七冊，已審核定稿。每一日期的抽取結果會保存於本機，不會重複抽取。直接跳轉日期時，略過的日期不會抽取語錄。</p><div class="ops"><button id="backup">匯出紀錄</button></div><div class="ops"><button id="reset">清除本機紀錄</button></div></dialog>
@@ -527,4 +540,24 @@ $('timelapse').onclick=()=>{timeDemo=!timeDemo;if(timeDemo){timeDemoBase=6;timeD
 lighting();setInterval(lighting,250);
 
 warmPaperPhoto();mount();
+</script>
+<script>
+(()=>{
+ const button=document.getElementById('installapp'), guide=document.getElementById('installguide');
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ button.hidden=standalone;
+ button.addEventListener('click',async()=>{
+   if(calendarInstallPrompt){
+     const invitation=calendarInstallPrompt;calendarInstallPrompt=null;
+     try{await invitation.prompt();const choice=await invitation.userChoice;if(choice.outcome==='accepted')button.hidden=true;return}catch{}
+   }
+   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+   const mobile=/Android/i.test(navigator.userAgent);
+   guide.textContent=ios?'請使用 Safari 開啟本網站，點選「分享」→「加入主畫面」。':mobile?'請使用 Chrome 開啟本網站，點右上角 ⋮ →「安裝應用程式」或「新增至主畫面」。':'請使用 Chrome 或 Edge，點選網址列右側的安裝圖示；也可在瀏覽器選單找「安裝此網站為應用程式」或「安裝頁面」。';
+   document.getElementById('installmodal').showModal();
+ });
+ if('serviceWorker' in navigator&&window.isSecureContext){
+   navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('日曆離線設定未完成',e));
+ }
+})();
 </script></body></html>
